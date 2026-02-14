@@ -1,0 +1,219 @@
+#:set color_cosmos 0.2, 0, 0.1, 1
+
+
+<MainScreen>:
+    MDFloatLayout:
+        # Фон
+        FitImage:
+            source: 'assets/images/background.jpg'
+            allow_stretch: True
+            keep_ratio: False
+            size: self.parent.size
+            pos: self.parent.pos
+
+        # 🔹 Картинка над кнопкой PLAY
+        FitImage:
+            source: 'assets/images/rocket.png'   # <- сюда путь к твоей картинке
+            size_hint: None, None
+            size: dp(400), dp(50)
+            pos_hint: {"center_x": 0.5, "center_y": 0.65}  # чуть выше кнопки PLAY
+
+        # Кнопка PLAY
+        MDRectangleFlatButton:
+            text: "PLAY"
+            pos_hint: {"center_x": 0.5, "center_y": 0.4}
+            font_size: "60sp"
+            on_release: root.manager.current = 'game'
+
+
+
+<Ship>:
+    canvas.before:
+        PushMatrix
+        Rotate:
+            angle: root.rotation   # теперь root.rotation существует
+            origin: self.center
+    canvas.after:
+        PopMatrix
+
+<WinScreen>:
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: "50dp"
+        spacing: "30dp"
+
+        MDLabel:
+            text: "YOU WIN!"
+            font_size: "100sp"
+            halign: "center"
+            theme_text_color: "Custom"
+            text_color: 1, 1, 0, 1
+
+        Widget:
+
+        MDRaisedButton:
+            text: "MENU"
+            pos_hint: {"center_x": 0.5}
+            on_release: root.manager.current = "main"
+
+
+
+
+<PlayerShip>:
+    source: 'assets/images/rocket_base.jpg'
+    size: dp(100), dp(100)
+
+<EnemyShip@Ship>:
+    source: 'assets/images/ufo.jpg'
+    size_hint: None, None
+    size: dp(100), dp(100)
+
+
+
+
+<GameScreen>:
+    MDFloatLayout:
+        md_bg_color: color_cosmos
+        MDFloatLayout:
+            id: game
+            MDFloatLayout:
+                id: back
+            MDFloatLayout:
+                id: front
+                PlayerShip:
+                    id: ship
+                    pos: root.center_x, dp(50)
+
+        MDFloatLayout:
+            id: interface
+            MDBoxLayout:
+                spacing: dp(50)
+                padding: dp(20)
+                pos_hint: {"top": 1}
+                size_hint_y: None
+                height: dp(50)
+                MDIcon:
+                    icon: "heart"
+                    font_size: '60sp'
+                    size_hint: None, None
+                    pos_hint: {"top": 1}
+                    color: 1, 0, 0, 1
+                MDProgressBar:
+                    id: hp_status
+                    value:  (ship.hp / ship.max_hp) * 100
+                    height: '50dp'
+                    size_hint_y: None
+                    pos_hint: {"top": 1}
+                    color: app.theme_cls.accent_color
+                MDFloatingActionButton:
+                    icon: "pause"
+                    pos_hint: {'top': 1}
+                    on_press: root.show_menu()
+
+            MDBoxLayout:
+                spacing: dp(20)
+                padding: dp(20)
+                MDFloatingActionButton:
+                    icon: "arrow-left-bold"
+                    on_press: root.pressKey('left')
+                    on_release: root.releaseKey('left')
+
+                MDFloatingActionButton:
+                    icon: "arrow-right-bold"
+                    md_bg_color: app.theme_cls.primary_color
+                    on_press: root.pressKey('right')
+                    on_release: root.releaseKey('right')
+                Widget:
+                MDFloatingActionButton:
+                    icon: "arrow-up-bold"
+                    md_bg_color: app.theme_cls.primary_color
+                    on_press: root.pressKey('shot')
+                    on_release: root.releaseKey('shot')
+
+
+<Shot>:
+    size_hint: None, None
+    size: 20, 20
+    md_bg_color: app.theme_cls.accent_color
+
+
+<GameOverScreen>:
+    MDBoxLayout: 
+        orientation: 'vertical'     
+        padding: '50dp' 
+        spacing: '30dp'
+        MDLabel:
+            text: "GAME OVER"
+            font_size: '100sp'
+            color: app.theme_cls.accent_color
+            halign: 'center'
+        MDIcon:
+            icon: "skull"
+            font_size: '220sp'
+            size_hint: None, None
+            pos_hint: {'center_x': 0.5}
+            color: app.theme_cls.accent_color
+        Widget:
+            size_hint_y: 0.5
+        MDRectangleFlatButton:
+            text: "MENU"
+            font_size: '60sp'
+            pos_hint: {'center_x': 0.5}
+            on_press:
+                root.manager.current = 'main'
+
+<SettingsScreen>:
+    MDFloatLayout:
+        # Фон
+        FitImage:
+            source: 'assets/images/settings_bg.jpg'
+            allow_stretch: True
+            keep_ratio: False
+            size: self.parent.size
+            pos: self.parent.pos
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            spacing: dp(30)
+            padding: dp(50)
+            size_hint: None, None
+            size: dp(300), dp(400)
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+            # Кнопка включення / виключення музики
+            MDRaisedButton:
+                text: "Музика ВКЛ/ВИКЛ"
+                md_bg_color: 0, 1, 0, 1
+                on_release: app.toggle_music()
+
+            # Кнопка зміни стилю сердець
+            MDRaisedButton:
+                text: "Змінити інтерфейс сердець"
+                md_bg_color: 0, 0.8, 0, 1
+                on_release: app.change_hearts_style()
+
+            # Кнопка вибору керування
+            MDRaisedButton:
+                text: "Керування: клавіатура / миша"
+                md_bg_color: 0, 0.6, 0, 1
+                on_release: app.change_controls()
+<WinScreen>:
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: "50dp"
+        spacing: "30dp"
+
+        MDLabel:
+            text: "YOU WIN!"
+            font_size: "100sp"
+            halign: "center"
+            theme_text_color: "Custom"
+            text_color: 1, 1, 0, 1
+
+        Widget:
+
+        MDRaisedButton:
+            text: "MENU"
+            pos_hint: {"center_x": 0.5}
+            on_release: root.manager.current = "main"
+
